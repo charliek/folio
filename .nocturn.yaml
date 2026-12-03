@@ -1,0 +1,16 @@
+version: 1
+targets:
+  server:
+    kind: web-service
+    # release-server.yml builds server/Dockerfile (context server/: the Go
+    # binary from server/go.mod) on v* tags and pushes folio/folio-server;
+    # deploy.yml runs that image as the Cloud Run service folio-server
+    # (deploy/cloud-run-service.yaml). The tags build images that are deployed
+    # by hand, so there is no `released`.
+    cloud_run: { service: folio-server, image: folio/folio-server }
+    ships: [server/go.mod]
+lockfiles:
+  # pyproject.toml (folio-docs) has only the docs group (zensical and the docs
+  # theme), synced by docs-pr.yml, publish-pages.yml and the Makefile's docs
+  # targets; the image builds from server/ alone.
+  uv.lock: { role: build-tool }
